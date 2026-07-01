@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import '../services/youtube_service.dart';
+
+class VideoProvider extends ChangeNotifier {
+  final YoutubeService _youtubeService = YoutubeService();
+
+  List<dynamic> trendingVideos = [];
+  List<dynamic> searchResults = [];
+
+  bool isLoading = false;
+
+  Future<void> fetchTrendingVideos() async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      final data = await _youtubeService.getTrendingVideos();
+
+      trendingVideos = data['videos'] ?? data;
+    } catch (e) {
+      print("Trending Error: $e");
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> searchVideos(String query) async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      final data = await _youtubeService.searchVideos(query);
+
+      searchResults = data['videos'] ?? data;
+    } catch (e) {
+      print("Search Error: $e");
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+}
